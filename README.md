@@ -47,7 +47,7 @@ with our pinned framework, and substantiate the benefits.
 
 ## Example output
 
-Shape of an audit report (illustrative, the content is made up):
+Shape of an audit report :
 
 > Three of four findings simplify the runtime; one adapter should stay.
 
@@ -96,7 +96,7 @@ Kept on purpose:
 </details>
 
 <details>
-<summary><b>2. Test and CI gates</b> · a local gate and CI flow · 3 of 7 findings</summary>
+<summary><b>2. Test and CI gates</b> · 3 of 7 findings</summary>
 
 Excerpt of an audit: 3 of 7 findings and 1 of 4 keep decisions.
 
