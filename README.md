@@ -156,7 +156,7 @@ For completed work the table becomes `Item | Change | Observed result | Verifica
             └── openai.yaml     # optional UI metadata (display name, short description, default prompt)
 ```
 
-`agents/openai.yaml` is optional metadata for Codex-based apps. Claude Code ignores it. See the [Codex skills docs](https://developers.openai.com/codex/skills) for the other options the file supports, such as an invocation policy.
+`agents/openai.yaml` is optional UI metadata for OpenAI's Codex and ChatGPT desktop apps; the skill works without it. See the [Codex skills docs](https://developers.openai.com/codex/skills) for the other options the file supports, such as an invocation policy.
 
 ## Contributing
 
