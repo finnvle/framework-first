@@ -46,16 +46,23 @@ with our pinned framework, and substantiate the benefits.
 
 ## Example output
 
-Shape of an audit report (illustrative, the content is made up):
+**(From real codebase)** Excerpt of an audit of a Go, C# and GDScript project: 4 of 7 findings, translated to English.
 
-> Three of four findings simplify the runtime; one adapter should stay.
+> 7 items worth addressing, mostly duplication and small drift rather than large architectural problems. Read-only: nothing was changed and no tests were run.
 
-| Priority | Component | Recommendation | Evidence / benefit | Risk / next step |
+| Priority | Component / source | Recommendation | Evidence / benefit | Risk / next step |
 | --- | --- | --- | --- | --- |
-| 1 | `RetryManager` | **Use the framework**: built-in retry policy | Same retry key and allowance. *Measured:* 3 fewer DB reads per request on the fixture | Cancellation differs; test through the real framework chain |
-| 2 | `ContextHook`, `AuditHook` | **Consolidate** into one owner | Both read the same snapshot on every call. *Estimate:* one read removed | Keep callback ordering |
-| 3 | `LegacySelector` | **Remove** | No registered consumer; only a retired test uses it | Keep persisted identifiers readable |
-| 4 | `TenantAuthority` | **Keep** | Needs a fresh authorization check per call | Framework caches the first result for the session |
+| P1 | `terraincache/atomic.go`, `imagerycache/fetch.go`, `servertls/servertls.go`, `desktop/config.go`, `lock_unix.go` / `lock_windows.go` | **Consolidate** into one leaf package (`WriteFileAtomic`, `WriteJSONAtomic`, `LockFile`) | Write-temp-then-rename is repeated in 6 places. The two packages' lock files are identical line for line except error messages (a comment says "Copied from"). fsync behavior has already started to diverge | Low-medium. Grep tests that assert the "another terrain/imagery … is running" messages, then run the backend test suite |
+| P2 | `relief.go` (Go), `RegionTerrainCache.cs` (C#), `imagery_tiles_runner.gd` (GDScript) | **Consolidate**: one set of golden vectors read by Go, C# and GDScript | Tile-check rules stay in sync only through a "change both" comment, and the GDScript test checks the Go rules by reading the Go test source as text | Low, no behavior change. Compare both sides' case lists first (not done yet) |
+| P3 | `ConnectionReadiness`, `CommandCursorController`, `ui_shell.gd`, `tactical_app.gd` | **Consolidate (decouple)**: one model at a time, starting by giving `ConnectionReadiness` a read-only snapshot instead of the whole `app` | `ConnectionReadiness` references `app.*` 28 times, including `app.tactical_map.core_terrain`. `ui_shell.gd` uses 53 members of the app and `tactical_app.gd` 32 members of the shell. Tests need a fake controller | Medium. Readiness semantics must not change (project rules). Don't rewrite everything: re-count references after the first model |
+| P4 | `4.7.2` in `ceasar.sh`, `README` and `PACKAGING.md`; Buf `v1.60.0` in `ceasar.sh` and `Makefile` | **Consolidate**: have usage read `$ARDUPILOT_VERSION`, keep the Buf pin in one place | The real ArduPilot pin lives in `tools/lib/ardupilot.sh` but is repeated as a literal in 3 more files with no test tying them together. The Buf pin is repeated in 4 places | Low. Same approach as an earlier change that made the tooling test read from `ceasar.sh` |
+
+Kept on purpose:
+
+| Component | Keep because | Framework gap |
+| --- | --- | --- |
+| `*_dialog.gd` / `*_modal.gd` pairs (3) | The dialog holds identity capture, `_submitting` and the freshness checks the project rules require; the modal is only a view | Godot has no equivalent |
+| `terraincache` and `imagerycache` as two packages | Different provider, token, monthly cap and LRU; share only the file primitives (P1) | None |
 
 After an implementation the columns become `Item | Change | Observed result | Verification | Remaining limits`.
 
