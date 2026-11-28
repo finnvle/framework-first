@@ -1,0 +1,4 @@
+interface:
+  display_name: "Framework First"
+  short_description: "Find redundant runtime layers and reuse the framework"
+  default_prompt: "Use $framework-first to find custom layers we can remove, consolidate, or replace with our pinned framework, and substantiate the benefits."
