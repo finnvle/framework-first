@@ -29,11 +29,13 @@ Uses the third-party [`skills` CLI](https://github.com/vercel-labs/skills). Add 
 
 ```text
 /framework-first
-
-# Or just ask the agent to do
-Use framework-first to find custom layers we can remove, consolidate, or replace
-with our pinned framework, and substantiate the benefits.
 ```
+
+Or just ask the agent to do
+```text
+Use framework-first to find custom layers we can remove, consolidate, or replace with our pinned framework, and substantiate the benefits.
+```
+
 
 ## Example output
 
