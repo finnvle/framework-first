@@ -46,6 +46,8 @@ with our pinned framework, and substantiate the benefits.
 
 ## Example output
 
+### Example 1: duplication and drift
+
 **(From real codebase)** Excerpt of an audit of a Go, C# and GDScript project: 4 of 7 findings, translated to English.
 
 > 7 items worth addressing, mostly duplication and small drift rather than large architectural problems. Read-only: nothing was changed and no tests were run.
@@ -63,6 +65,26 @@ Kept on purpose:
 | --- | --- | --- |
 | `*_dialog.gd` / `*_modal.gd` pairs (3) | The dialog holds identity capture, `_submitting` and the freshness checks the project rules require; the modal is only a view | Godot has no equivalent |
 | `terraincache` and `imagerycache` as two packages | Different provider, token, monthly cap and LRU; share only the file primitives (P1) | None |
+
+### Example 2: test and CI gates
+
+**(From real codebase)** Excerpt of an audit of a local gate and CI flow: 3 of 7 findings and 1 of 4 keep decisions.
+
+> The biggest waste is on the local workstation, not in CI. Every PR candidate gets gated twice (`make verify`, then `make local-gate`), and each gate spends about 170 s in a contract suite that mostly sits idle. That suite also runs even when no CI-infrastructure file changed, and CI itself skips it in that case. Audit only: nothing in the repo was changed.
+
+| Priority | Component / source | Recommendation | Evidence / benefit | Risk / next step |
+| --- | --- | --- | --- | --- |
+| 1 | `Makefile` `local-gate` vs `scripts/ci-change-selection.sh` | **Consolidate:** have the local gate pick its tiers with the same selector CI uses, against `merge-base origin/main`, and pass `CI_QUALITY_INFRA` | Replaying the selector over the last 78 merges to main: the infra checks were needed in 28, the DB tier in 65, acceptance in 63, web in 37. Locally, the infra checks (~170 s) sit on the gate's serial path | The clean-room run keeps its own selection. Update the plan assertions in `dev-cli-test.sh` |
+| 2 | `tests/contracts/tooling.sh` → `test_ci_ephemeral_runner.py`, `test_integration_host_runner.py` | **Consolidate:** create the stub scripts once per test class (reuse or symlink) instead of writing new ones for every test | Each suite takes ~95 s of wall time but uses only ~10% CPU. Per run they create 434 and 785 new executable files. On the test Mac, running a newly written script the first time costs 0.12–0.16 s; after that, 0.004 s. A symlink or `bash file` costs 0.004–0.007 s | The stubs' `$0` and PATH behaviour must not change (a quick prototype broke them). The saving is an estimate until re-timed |
+| 3 | `docs/DEVELOPMENT.md` + `scripts/post-local-gate-status.sh` | **Remove** the duplicate run: run `local-gate` on the clean committed HEAD before pushing, then push and post. Keep `verify` for the inner loop | The documented flow is "verify → push → gate", and `ci` already covers everything `verify` does. Same-work log pairs: verify 263–355 s, then gate 364–423 s | Saves about one `verify` (4–6 min) per candidate. The Go test cache already absorbs the repeated Go tests |
+
+| Component | Keep because | Gap |
+| --- | --- | --- |
+| Clean-room run repeating every tier | It is the only independent attestation for delivery; the `local-gate` status is honour-system | None |
+
+Measurement notes:
+- **Local timings:** from `.runtime` log timestamps and the integration timing JSON on a 10-core Mac. A 423 s gate run splits into ci-quality ~170 s, the DB tier ~139 s, and acceptance, packaging and the squash proof ~50 s. Go was warm from the earlier `verify`.
+- **What these numbers cover:** gate wall time only.
 
 After an implementation the columns become `Item | Change | Observed result | Verification | Remaining limits`.
 
