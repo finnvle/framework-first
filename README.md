@@ -46,9 +46,27 @@ with our pinned framework, and substantiate the benefits.
 
 ## Example output
 
-### Example 1: duplication and drift
+Shape of an audit report (illustrative, the content is made up):
 
-**(From real codebase)** Excerpt of an audit of a Go, C# and GDScript project: 4 of 7 findings, translated to English.
+> Three of four findings simplify the runtime; one adapter should stay.
+
+| Priority | Component | Recommendation | Evidence / benefit | Risk / next step |
+| --- | --- | --- | --- | --- |
+| 1 | `RetryManager` | **Use the framework**: built-in retry policy | Same retry key and allowance. *Measured:* 3 fewer DB reads per request on the fixture | Cancellation differs; test through the real framework chain |
+| 2 | `ContextHook`, `AuditHook` | **Consolidate** into one owner | Both read the same snapshot on every call. *Estimate:* one read removed | Keep callback ordering |
+| 3 | `LegacySelector` | **Remove** | No registered consumer; only a retired test uses it | Keep persisted identifiers readable |
+| 4 | `TenantAuthority` | **Keep** | Needs a fresh authorization check per call | Framework caches the first result for the session |
+
+After an implementation the columns become `Item | Change | Observed result | Verification | Remaining limits`.
+
+## Use cases (From real codebase)
+
+Excerpts of audits run on real projects. Open one to read it.
+
+<details>
+<summary><b>1. Duplication and drift</b> · a Go, C# and GDScript project · 4 of 7 findings</summary>
+
+Excerpt of an audit: 4 of 7 findings, translated to English.
 
 > 7 items worth addressing, mostly duplication and small drift rather than large architectural problems. Read-only: nothing was changed and no tests were run.
 
@@ -66,9 +84,12 @@ Kept on purpose:
 | `*_dialog.gd` / `*_modal.gd` pairs (3) | The dialog holds identity capture, `_submitting` and the freshness checks the project rules require; the modal is only a view | Godot has no equivalent |
 | `terraincache` and `imagerycache` as two packages | Different provider, token, monthly cap and LRU; share only the file primitives (P1) | None |
 
-### Example 2: test and CI gates
+</details>
 
-**(From real codebase)** Excerpt of an audit of a local gate and CI flow: 3 of 7 findings and 1 of 4 keep decisions.
+<details>
+<summary><b>2. Test and CI gates</b> · a local gate and CI flow · 3 of 7 findings</summary>
+
+Excerpt of an audit: 3 of 7 findings and 1 of 4 keep decisions.
 
 > The biggest waste is on the local workstation, not in CI. Every PR candidate gets gated twice (`make verify`, then `make local-gate`), and each gate spends about 170 s in a contract suite that mostly sits idle. That suite also runs even when no CI-infrastructure file changed, and CI itself skips it in that case. Audit only: nothing in the repo was changed.
 
@@ -86,7 +107,7 @@ Measurement notes:
 - **Local timings:** from `.runtime` log timestamps and the integration timing JSON on a 10-core Mac. A 423 s gate run splits into ci-quality ~170 s, the DB tier ~139 s, and acceptance, packaging and the squash proof ~50 s. Go was warm from the earlier `verify`.
 - **What these numbers cover:** gate wall time only.
 
-After an implementation the columns become `Item | Change | Observed result | Verification | Remaining limits`.
+</details>
 
 ## License
 
