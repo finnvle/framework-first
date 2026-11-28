@@ -58,7 +58,15 @@ Shape of an audit report (illustrative, the content is made up):
 | 3 | `LegacySelector` | **Remove** | No registered consumer; only a retired test uses it | Keep persisted identifiers readable |
 | 4 | `TenantAuthority` | **Keep** | Needs a fresh authorization check per call | Framework caches the first result for the session |
 
-After an implementation the columns become `Item | Change | Observed result | Verification | Remaining limits`.
+Once the changes are made, the report switches to this shape (same illustrative items):
+
+> All three changes are in and the tests pass; one effect is still unmeasured.
+
+| Item | Change | Observed result | Verification | Remaining limits |
+| --- | --- | --- | --- | --- |
+| `RetryManager` | Replaced with the framework's retry policy; a thin adapter keeps the existing retry key | 3 fewer DB reads per request (same fixture, 20 runs) | Unit tests pass; integration test through the real framework chain passes | Mid-retry cancellation is covered by the fixture only, not a live run |
+| `ContextHook`, `AuditHook` | Merged into one hook; callback order unchanged | One snapshot read per call instead of two (counter) | Ordering test passes | Latency effect not measured |
+| `LegacySelector` | Removed with its registration and its retired test | No consumer left | Full suite passes; old persisted identifiers still load | None known |
 
 ## Use cases (From real codebase)
 
