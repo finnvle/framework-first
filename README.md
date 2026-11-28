@@ -44,6 +44,21 @@ Use framework-first to find custom layers we can remove, consolidate, or replace
 with our pinned framework, and substantiate the benefits.
 ```
 
+## Example output
+
+Shape of an audit report (illustrative, the content is made up):
+
+> Three of four findings simplify the runtime; one adapter should stay.
+
+| Priority | Component | Recommendation | Evidence / benefit | Risk / next step |
+| --- | --- | --- | --- | --- |
+| 1 | `RetryManager` | **Use the framework**: built-in retry policy | Same retry key and allowance. *Measured:* 3 fewer DB reads per request on the fixture | Cancellation differs; test through the real framework chain |
+| 2 | `ContextHook`, `AuditHook` | **Consolidate** into one owner | Both read the same snapshot on every call. *Estimate:* one read removed | Keep callback ordering |
+| 3 | `LegacySelector` | **Remove** | No registered consumer; only a retired test uses it | Keep persisted identifiers readable |
+| 4 | `TenantAuthority` | **Keep** | Needs a fresh authorization check per call | Framework caches the first result for the session |
+
+After an implementation the columns become `Item | Change | Observed result | Verification | Remaining limits`.
+
 ## License
 
 [MIT](LICENSE)
