@@ -24,18 +24,6 @@ npx skills add finnvle/framework-first
 
 Uses the third-party [`skills` CLI](https://github.com/vercel-labs/skills). Add `-g` for user-wide, `-a <agent>` to pick an agent, `--list` to preview.
 
-<details>
-<summary>Manual install</summary>
-
-```bash
-git clone https://github.com/finnvle/framework-first.git
-cp -R framework-first/skills/framework-first <your-agent-skills-dir>/
-```
-
-Common skills folders: `~/.claude/skills/` or `~/.agents/skills/` (user-wide), `.claude/skills/` or `.agents/skills/` (inside a project).
-
-</details>
-
 ## Usage
 
 Invoke it as `/framework-first` (or `$framework-first`, depending on your agent), or just ask:
