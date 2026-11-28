@@ -49,13 +49,42 @@ These are candidates, not deletion rules. Fresh authorization checks, distinct c
 
 ## Installation
 
+### Quick install (npx)
+
+With the open-source [`skills` CLI](https://github.com/vercel-labs/skills) (a third-party tool from Vercel Labs):
+
+```bash
+npx skills add finnvle/framework-first
+```
+
+It finds the skill in this repo's `skills/` folder and asks which agents to install it for. Useful options:
+
+```bash
+npx skills add finnvle/framework-first --list                  # preview, install nothing
+npx skills add finnvle/framework-first -g -a claude-code       # user-wide, Claude Code only
+npx skills add finnvle/framework-first -g -a codex             # user-wide, Codex only
+npx skills add finnvle/framework-first --skill framework-first -y   # skip prompts
+```
+
+Without `-g` it installs into the current project. By default the CLI symlinks agent folders to one copy; add `--copy` if your setup does not support symlinks.
+
+Update or remove it later:
+
+```bash
+npx skills check
+npx skills update
+npx skills remove framework-first
+```
+
+### Manual install
+
 The skill is the [`skills/framework-first`](skills/framework-first) folder. It uses the standard `SKILL.md` format with `name` and `description` frontmatter.
 
 ```bash
 git clone https://github.com/finnvle/framework-first.git
 ```
 
-### Claude Code
+#### Claude Code
 
 Personal (all projects):
 
@@ -71,7 +100,7 @@ mkdir -p .claude/skills
 cp -R /path/to/framework-first/skills/framework-first .claude/skills/
 ```
 
-### Codex
+#### Codex
 
 User scope (all repositories):
 
@@ -82,7 +111,7 @@ cp -R framework-first/skills/framework-first ~/.agents/skills/
 
 Repository scope: copy the same folder to `.agents/skills/` in your repo. Restart Codex if the skill does not appear.
 
-### Stay up to date with a symlink
+#### Stay up to date with a symlink
 
 ```bash
 ln -s "$PWD/framework-first/skills/framework-first" ~/.claude/skills/framework-first   # or ~/.agents/skills/
