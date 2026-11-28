@@ -26,9 +26,11 @@ Uses the third-party [`skills` CLI](https://github.com/vercel-labs/skills). Add 
 
 ## Usage
 
-Invoke it as `/framework-first` (or `$framework-first`, depending on your agent), or just ask:
 
 ```text
+/framework-first
+
+# Or just ask the agent to do
 Use framework-first to find custom layers we can remove, consolidate, or replace
 with our pinned framework, and substantiate the benefits.
 ```
